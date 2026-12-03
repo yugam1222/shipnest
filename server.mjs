@@ -11,6 +11,7 @@ const store = openStore(process.env.SHIPNEST_DB || fileURLToPath(new URL('./ship
 const { db, get, list, put, transaction } = store;
 seed(store);
 const hosts = new Set(['127.0.0.1', 'localhost', '[::1]']);
+const allowedHost = host => hosts.has(host) || host.endsWith('.onrender.com');
 const hash = value => createHash('sha256').update(value).digest('hex');
 
 const contentTypes = {
@@ -125,7 +126,7 @@ async function handleRequest(req, res) {
   headers(res);
   try {
     const url = new URL(req.url, 'http://' + req.headers.host);
-    if (!hosts.has(url.hostname)) fail('ShipNest is available on this device only.', 403);
+    if (!allowedHost(url.hostname)) fail('ShipNest is available on this device only.', 403);
     const path = url.pathname;
     if (req.method === 'POST') {
       if (req.headers.origin && req.headers.origin !== url.origin) fail('The request origin is invalid.', 403);
@@ -227,13 +228,13 @@ async function handleRequest(req, res) {
 export { handleRequest };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const port = Number(process.env.SHIPNEST_PORT || 4173);
+  const port = Number(process.env.PORT || process.env.SHIPNEST_PORT || 4173);
   const server = createServer(handleRequest);
   server.on('error', error => {
     console.error('ShipNest could not start on 127.0.0.1:' + port + ' (' + error.code + ').');
     process.exitCode = 1;
   });
-  server.listen(port, '127.0.0.1', () => {
+  server.listen(port, '0.0.0.0', () => {
     const url = 'http://127.0.0.1:' + server.address().port;
     console.log('ShipNest → ' + url);
     if (process.platform === 'darwin' && process.argv.includes('--open')) {
