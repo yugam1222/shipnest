@@ -40,3 +40,4 @@ Public endpoints expose provisional plans, demo signup, login and local contact 
 | Return | Requested → In transit / Received at hub → Inspection pending → Awaiting seller decision → Decision submitted → Closed |
 
 The presentation MVP supports manual and CSV order intake, manual tracking, returns, itemised charges and PDF invoices. Hosted deployment would require production authentication, payment and messaging providers, tenant and role reviews, operating partner configuration, and published commercial policies.
+# shipnest
